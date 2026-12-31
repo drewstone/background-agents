@@ -27,6 +27,7 @@ import {
 } from "@open-inspect/shared/types/automations";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FieldRow } from "@/components/ui/field";
 import { useAutomationTargets } from "./use-automation-targets";
 import { sameEnvironmentIds } from "./automation-target-selection";
 import { AutomationAgentFields } from "./automation-agent-fields";
@@ -290,13 +291,7 @@ export function AutomationForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
       <AutomationFormSection title="Overview">
-        <div>
-          <label
-            htmlFor="automation-name"
-            className="block text-sm font-medium text-foreground mb-1.5"
-          >
-            Name
-          </label>
+        <FieldRow label="Name" htmlFor="automation-name">
           <Input
             id="automation-name"
             type="text"
@@ -308,7 +303,7 @@ export function AutomationForm({
             maxLength={MAX_AUTOMATION_NAME_LENGTH}
             required
           />
-        </div>
+        </FieldRow>
       </AutomationFormSection>
 
       <AutomationTriggersSection
@@ -367,6 +362,7 @@ export function AutomationForm({
           onOpenChange={setSharingSectionOpen}
         >
           <ResourceTeamField
+            inline
             {...scope}
             teamId={teamId}
             disabled={submitting || mode === "edit"}
