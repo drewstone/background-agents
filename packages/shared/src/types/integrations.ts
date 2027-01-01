@@ -360,6 +360,7 @@ export const SANDBOX_PROVIDER_NAMES = [
   "vercel",
   "e2b",
   "boat",
+  "tangle",
   "ec2",
 ] as const;
 
@@ -378,6 +379,8 @@ const SANDBOX_SETTING_CAPABILITIES = {
   e2b: { resources: false, resourceLimits: false, timeout: true },
   // Resource requests select the smallest Boat machine type that fits them.
   boat: { resources: true, resourceLimits: false, timeout: true },
+  // Tangle accepts cpuCores and memoryMB on create, and maxLifetimeSeconds.
+  tangle: { resources: true, resourceLimits: false, timeout: true },
   // One instance type per deployment; the lifetime is enforced on the instance.
   ec2: { resources: false, resourceLimits: false, timeout: true },
 } satisfies Record<

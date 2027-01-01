@@ -108,6 +108,7 @@ the matching optional section:
 | [Vercel Sandboxes](https://vercel.com) _(optional)_ | Sandbox infrastructure when `sandbox_provider = "vercel"`      |
 | [E2B](https://e2b.dev) _(optional)_                 | Sandbox infrastructure when `sandbox_provider = "e2b"`         |
 | [Boat](https://boat.dev) _(optional)_               | Sandbox infrastructure when `sandbox_provider = "boat"`        |
+| [Tangle](https://tangle.tools) _(optional)_         | Sandbox infrastructure when `sandbox_provider = "tangle"`      |
 | [Slack](https://api.slack.com/apps) _(optional)_    | Slack bot integration                                          |
 | [Linear](https://linear.app) _(optional)_           | Linear Agent integration                                       |
 | GitHub App Webhooks _(optional)_                    | GitHub bot (PR reviews)                                        |
@@ -406,7 +407,7 @@ modal_workspace             = "your-modal-workspace"
 modal_environment           = "your-modal-environment"
 modal_environment_web_suffix = "your-modal-web-suffix" # Lowercase letters, digits, dashes; empty for https://workspace--... endpoints
 
-# Sandbox provider: "modal" (default), "modal-vm", "daytona", "vercel", "e2b", or "boat"
+# Sandbox provider: "modal" (default), "modal-vm", "daytona", "vercel", "e2b", "boat", or "tangle"
 # sandbox_provider          = "modal"
 
 # Daytona (only required when sandbox_provider = "daytona")
@@ -429,6 +430,10 @@ modal_environment_web_suffix = "your-modal-web-suffix" # Lowercase letters, digi
 # Boat (only required when sandbox_provider = "boat")
 # boat_api_key              = "boat_..."               # runtime REST API key (also auths the build)
 # boat_base_snapshot        = "open-inspect"           # prefix of the Terraform-managed saved snapshot
+
+# Tangle (only required when sandbox_provider = "tangle")
+# See docs/TANGLE_SANDBOX_PROVIDER.md. Terraform accepts the provider name;
+# the API key and environment are deploy settings, not Terraform image builds.
 
 # Bots: enable_* controls which bot Worker scripts Terraform provisions. Keep these in
 # sync with ENABLE_*_BOT in deploy.env. enable_slack_bot defaults to true.
@@ -796,7 +801,7 @@ Your core deployment is complete. Everything below is optional; follow only the 
 The core path uses Modal, the default `sandbox_provider`. To run sessions on another provider, set
 `sandbox_provider` in `terraform.tfvars` and follow the matching section below instead of the
 [Modal](#modal) credentials in Step 2. Terraform accepts `modal`, `modal-vm`, `daytona`, `vercel`,
-`e2b`, or `boat`. The `modal-vm` backend uses the same Modal credentials; see
+`e2b`, `boat`, or `tangle`. The `modal-vm` backend uses the same Modal credentials; see
 [Modal VM backend](MODAL_DOCKER.md).
 
 The Cloudflare deploy also needs the provider settings: set `SANDBOX_PROVIDER` and the same values
@@ -891,6 +896,14 @@ timeout instead.
 
 For the full runtime, lifecycle, and configuration model, see
 [E2B Sandbox Provider](E2B_SANDBOX_PROVIDER.md).
+
+### Tangle
+
+> Only required when `sandbox_provider = "tangle"`.
+
+Set `SANDBOX_PROVIDER=tangle`, `TANGLE_API_KEY`, and `TANGLE_ENVIRONMENT` in `deploy.env`.
+`TANGLE_ENVIRONMENT` must already contain the Open-Inspect sandbox runtime. See
+[Tangle Sandbox Provider](TANGLE_SANDBOX_PROVIDER.md).
 
 > **Important**: model credentials are not tied to the sandbox provider. After deploying, connect
 > the providers you plan to use under **Settings > Model Providers**. See

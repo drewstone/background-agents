@@ -11,6 +11,7 @@ relatedCode:
   - docs/E2B_SANDBOX_PROVIDER.md
   - docs/BOAT_SANDBOX_PROVIDER.md
   - docs/EC2_SANDBOX_PROVIDER.md
+  - docs/TANGLE_SANDBOX_PROVIDER.md
   - docs/VERCEL_SANDBOX_PROVIDER.md
   - packages/shared/src/types/integrations.ts
   - packages/web/src/lib/sandbox-provider.ts
@@ -110,6 +111,15 @@ flowchart TB
 - Boat sandboxes take every model API key from Settings › Secrets; there is no deployment-wide key.
 - Prebuilt images are Boat saved snapshots and share the account's saved-snapshot allowance with the deployment's base snapshot. A build past the allowance fails with `credit_required`; the operator removes unused snapshots or adds credit. See [Prebuilt images](/configure/prebuilt-images).
 
+## Tangle
+
+- Sessions start from the environment named by `TANGLE_ENVIRONMENT`. That image or template must already contain the Open-Inspect sandbox runtime. Terraform does not build it yet.
+- Idle sessions are stopped, which keeps the workspace, and the next prompt resumes the same sandbox and starts the runtime again.
+- Prebuilt images are personal templates saved from a build-sandbox snapshot.
+- `cpuCores` and `memoryMib` are sent as Tangle `resources.cpuCores` and `resources.memoryMB`. The sandbox timeout setting becomes `maxLifetimeSeconds`.
+- Port 8080 belongs to the sandbox. The default code-server port on Tangle is 8081.
+- Only `/home/agent` is saved across stop. See [Tangle Sandbox Provider](https://github.com/open-inspect/background-agents/blob/main/docs/TANGLE_SANDBOX_PROVIDER.md).
+
 ## EC2
 
 - Each session runs in its own EC2 instance in the deployment's AWS account, launched from a base AMI the operator builds. Available only when the control plane itself runs on AWS (the Node host), not on Cloudflare.
@@ -127,6 +137,7 @@ Provider selection and credentials are operator tasks documented in the reposito
 - [Vercel Sandbox provider](https://github.com/open-inspect/background-agents/blob/main/docs/VERCEL_SANDBOX_PROVIDER.md)
 - [E2B sandbox provider](https://github.com/open-inspect/background-agents/blob/main/docs/E2B_SANDBOX_PROVIDER.md)
 - [Boat sandbox provider](https://github.com/open-inspect/background-agents/blob/main/docs/BOAT_SANDBOX_PROVIDER.md)
+- [Tangle sandbox provider](https://github.com/open-inspect/background-agents/blob/main/docs/TANGLE_SANDBOX_PROVIDER.md)
 - [EC2 sandbox provider](https://github.com/open-inspect/background-agents/blob/main/docs/EC2_SANDBOX_PROVIDER.md)
 - [Daytona prebuilds and admission](https://github.com/open-inspect/background-agents/blob/main/docs/IMAGE_PREBUILD.md#daytona-prebuilds)
 

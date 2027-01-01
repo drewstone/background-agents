@@ -242,6 +242,7 @@ describe("sandbox provider settings capabilities", () => {
     { provider: "vercel", resources: true, resourceLimits: false, timeout: true },
     { provider: "e2b", resources: false, resourceLimits: false, timeout: true },
     { provider: "boat", resources: true, resourceLimits: false, timeout: true },
+    { provider: "tangle", resources: true, resourceLimits: false, timeout: true },
   ])("resolves canonical capabilities for $provider", ({ provider, ...capabilities }) => {
     expect(sandboxSettingCapabilities(provider)).toEqual(capabilities);
     expect(sandboxSettingCapabilities(` ${provider.toUpperCase()} `)).toEqual(capabilities);
@@ -268,7 +269,7 @@ describe("sandbox provider settings capabilities", () => {
       ).toEqual({ terminalEnabled: true });
     }
   );
-  it.each(["modal", "vercel", "boat"])("allows resource overrides for %s", (provider) => {
+  it.each(["modal", "vercel", "boat", "tangle"])("allows resource overrides for %s", (provider) => {
     expect(supportsConfigurableSandboxResources(provider)).toBe(true);
   });
 

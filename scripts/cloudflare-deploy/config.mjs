@@ -51,9 +51,11 @@ export const DEFAULTS = Object.freeze({
   E2B_TEMPLATE_MEMORY_MB: "4096",
   BOAT_API_URL: "https://boat.dev/api/v1",
   BOAT_SANDBOX_TYPE: "default",
+  TANGLE_API_URL: "https://sandbox.tangle.tools",
+  TANGLE_SANDBOX_TIMEOUT_SECONDS: "7200",
 });
 
-const SANDBOX_PROVIDERS = ["modal", "modal-vm", "daytona", "vercel", "e2b", "boat"];
+const SANDBOX_PROVIDERS = ["modal", "modal-vm", "daytona", "vercel", "e2b", "boat", "tangle"];
 const LOCATION_HINTS = [
   "wnam",
   "enam",
@@ -251,6 +253,12 @@ export function readSettings(env) {
     boatBaseSnapshot: str("BOAT_BASE_SNAPSHOT"),
     boatOrg: str("BOAT_ORG"),
     boatSandboxType: str("BOAT_SANDBOX_TYPE"),
+
+    tangleApiKey: str("TANGLE_API_KEY"),
+    tangleApiUrl: str("TANGLE_API_URL"),
+    tangleEnvironment: str("TANGLE_ENVIRONMENT"),
+    tangleRuntime: str("TANGLE_RUNTIME"),
+    tangleSandboxTimeoutSeconds: int("TANGLE_SANDBOX_TIMEOUT_SECONDS"),
 
     sessionDoLocationHint: trimmed("SESSION_DO_LOCATION_HINT"),
     sandboxInactivityTimeoutMs: int("SANDBOX_INACTIVITY_TIMEOUT_MS"),
@@ -451,6 +459,22 @@ function validate(s, errors) {
   fail(
     !boat || BOAT_SANDBOX_TYPES.includes(s.boatSandboxType),
     "BOAT_SANDBOX_TYPE must be 'small', 'default', 'large', or 'xlarge' when SANDBOX_PROVIDER = 'boat'."
+  );
+  const tangle = s.sandboxProvider === "tangle";
+  fail(
+    !tangle || s.tangleApiKey !== "",
+    "TANGLE_API_KEY must be set when SANDBOX_PROVIDER = 'tangle'."
+  );
+  fail(
+    !tangle || s.tangleEnvironment !== "",
+    "TANGLE_ENVIRONMENT must be set when SANDBOX_PROVIDER = 'tangle'."
+  );
+  fail(
+    !tangle ||
+      s.tangleRuntime === "" ||
+      s.tangleRuntime === "docker" ||
+      s.tangleRuntime === "firecracker",
+    "TANGLE_RUNTIME must be empty, 'docker', or 'firecracker'."
   );
 
   // Control-plane runtime settings
@@ -676,6 +700,14 @@ function controlPlaneVars(s, artifact) {
     ...(provider === "boat"
       ? { BOAT_BASE_SNAPSHOT: artifact, BOAT_SANDBOX_TYPE: s.boatSandboxType }
       : {}),
+    ...(provider === "tangle"
+      ? {
+          TANGLE_API_URL: s.tangleApiUrl,
+          TANGLE_ENVIRONMENT: s.tangleEnvironment,
+          TANGLE_SANDBOX_TIMEOUT_SECONDS: String(s.tangleSandboxTimeoutSeconds),
+          ...(s.tangleRuntime !== "" ? { TANGLE_RUNTIME: s.tangleRuntime } : {}),
+        }
+      : {}),
   };
 }
 
@@ -707,6 +739,7 @@ function controlPlaneSecrets(s) {
     VERCEL_TOKEN: secret(!blank(s.vercelSandboxProjectId) ? s.vercelSandboxToken : ""),
     E2B_API_KEY: secret(s.sandboxProvider === "e2b" ? s.e2bApiKey : ""),
     BOAT_API_KEY: secret(s.boatApiKey),
+    TANGLE_API_KEY: secret(s.sandboxProvider === "tangle" ? s.tangleApiKey : ""),
     // Authorizes the agent-initiated `slack-notify` endpoint.
     SLACK_BOT_TOKEN: secret(s.slackBotToken),
   };

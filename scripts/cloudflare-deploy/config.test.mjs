@@ -449,6 +449,20 @@ test("Boat binds the snapshot named by boat-infra", () => {
   );
 });
 
+test("Tangle binds the configured environment", () => {
+  const vars = worker(
+    plan({
+      SANDBOX_PROVIDER: "tangle",
+      TANGLE_API_KEY: "sk-tan-test",
+      TANGLE_ENVIRONMENT: "universal",
+    }),
+    "control-plane"
+  ).wrangler.vars;
+  assert.equal(vars.TANGLE_ENVIRONMENT, "universal");
+  assert.equal(vars.TANGLE_API_URL, "https://sandbox.tangle.tools");
+  rejects({ SANDBOX_PROVIDER: "tangle", TANGLE_API_KEY: "sk-tan-test" }, /TANGLE_ENVIRONMENT/);
+});
+
 test("E2B binds the template alias Terraform builds", () => {
   const s = settings({
     SANDBOX_PROVIDER: "e2b",

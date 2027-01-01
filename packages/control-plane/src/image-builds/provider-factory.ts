@@ -11,6 +11,7 @@ import { BoatImageBuildResources } from "./boat-build-resources";
 import { DaytonaImageBuildAdapter } from "./daytona-adapter";
 import { DaytonaImageBuildResources } from "./daytona-build-resources";
 import { E2BImageBuildAdapter } from "./e2b-adapter";
+import { TangleImageBuildAdapter } from "./tangle-adapter";
 import { ModalImageBuildAdapter } from "./modal-adapter";
 import type { ImageBuildProvider } from "./model";
 import type { ImageBuildAdapter } from "./types";
@@ -46,6 +47,8 @@ class EnvImageBuildAdapterFactory implements ImageBuildAdapterFactory {
         return new VercelImageBuildAdapter(createSandboxProviderFromEnv(this.env, "vercel"));
       case "e2b":
         return new E2BImageBuildAdapter(createSandboxProviderFromEnv(this.env, "e2b"));
+      case "tangle":
+        return new TangleImageBuildAdapter(createSandboxProviderFromEnv(this.env, "tangle"));
       case "boat":
         if (operation === "start" && !this.env.BOAT_BASE_SNAPSHOT) {
           throw new Error("BOAT_BASE_SNAPSHOT is required to start a Boat image build");
