@@ -106,6 +106,39 @@ describe("createSandboxProviderFromEnv", () => {
     });
   });
 
+  it("requires Tangle credentials and an environment", () => {
+    expect(() =>
+      createSandboxProviderFromEnv(createEnv({ TANGLE_API_KEY: "sk-tan-test" }), "tangle")
+    ).toThrow("TANGLE_API_KEY and TANGLE_ENVIRONMENT are required");
+    expect(() =>
+      createSandboxProviderFromEnv(createEnv({ TANGLE_ENVIRONMENT: "universal" }), "tangle")
+    ).toThrow("TANGLE_API_KEY and TANGLE_ENVIRONMENT are required");
+  });
+
+  it("rejects an unknown Tangle runtime", () => {
+    const env = createEnv({
+      TANGLE_API_KEY: "sk-tan-test",
+      TANGLE_ENVIRONMENT: "universal",
+      TANGLE_RUNTIME: "kvm",
+    });
+    expect(() => createSandboxProviderFromEnv(env, "tangle")).toThrow(
+      "TANGLE_RUNTIME must be docker or firecracker"
+    );
+  });
+
+  it("builds the Tangle provider from its environment", () => {
+    const provider = createSandboxProviderFromEnv(
+      createEnv({ TANGLE_API_KEY: "sk-tan-test", TANGLE_ENVIRONMENT: "universal" }),
+      "tangle"
+    );
+    expect(provider.name).toBe("tangle");
+    expect(provider.capabilities).toMatchObject({
+      supportsPersistentResume: true,
+      supportsExplicitStop: true,
+      supportsSnapshots: false,
+    });
+  });
+
   it("rejects malformed E2B auto-pause configuration", () => {
     const env = createEnv({
       E2B_API_KEY: "e2b-key",

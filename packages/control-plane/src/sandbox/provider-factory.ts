@@ -8,6 +8,7 @@ import {
 import { createModalClient } from "./client";
 import { createDaytonaRestClient, type DaytonaRestClient } from "./daytona-rest-client";
 import { createE2BRestClient } from "./e2b-rest-client";
+import { createTangleRestClient, DEFAULT_TANGLE_API_URL } from "./tangle-rest-client";
 import { resolveSandboxBackendName, type SandboxBackendName } from "./provider-name";
 import type { SandboxProvider, StoppedSandboxInventory } from "./provider";
 import { createBoatProvider, type BoatSandboxProvider } from "./providers/boat-provider";
@@ -24,6 +25,11 @@ import {
 import { createModalProvider, type ModalSandboxProvider } from "./providers/modal-provider";
 import { createVercelSandboxClient } from "./providers/vercel/client";
 import { createVercelProvider, type VercelSandboxProvider } from "./providers/vercel/provider";
+import {
+  createTangleProvider,
+  DEFAULT_TANGLE_SANDBOX_TIMEOUT_SECONDS,
+  type TangleSandboxProvider,
+} from "./providers/tangle-provider";
 import { resolveScmProviderFromEnv } from "../source-control";
 import type { Env } from "../types";
 
@@ -172,6 +178,36 @@ export function resolveBoatDefaultMachineType(env: Env): BoatMachineType {
   return defaultMachineType;
 }
 
+function createTangleProviderFromEnv(env: Env): TangleSandboxProvider {
+  if (!env.TANGLE_API_KEY || !env.TANGLE_ENVIRONMENT) {
+    throw new Error(
+      "TANGLE_API_KEY and TANGLE_ENVIRONMENT are required when SANDBOX_PROVIDER=tangle"
+    );
+  }
+
+  const runtime = env.TANGLE_RUNTIME?.trim();
+  if (runtime && runtime !== "docker" && runtime !== "firecracker") {
+    throw new Error("TANGLE_RUNTIME must be docker or firecracker");
+  }
+
+  const client = createTangleRestClient({
+    apiUrl: env.TANGLE_API_URL || DEFAULT_TANGLE_API_URL,
+    apiKey: env.TANGLE_API_KEY,
+    environment: env.TANGLE_ENVIRONMENT,
+    runtime: runtime === "docker" || runtime === "firecracker" ? runtime : undefined,
+  });
+
+  return createTangleProvider(client, {
+    scmProvider: resolveScmProviderFromEnv(env.SCM_PROVIDER),
+    sandboxAccessPasswordSecret: env.TANGLE_API_KEY,
+    sandboxTimeoutSeconds: parseNumericEnv(
+      "TANGLE_SANDBOX_TIMEOUT_SECONDS",
+      env.TANGLE_SANDBOX_TIMEOUT_SECONDS,
+      DEFAULT_TANGLE_SANDBOX_TIMEOUT_SECONDS
+    ),
+  });
+}
+
 function createBoatProviderFromEnv(env: Env): BoatSandboxProvider {
   if (!env.BOAT_API_KEY || !env.BOAT_BASE_SNAPSHOT) {
     throw new Error("BOAT_API_KEY and BOAT_BASE_SNAPSHOT are required when SANDBOX_PROVIDER=boat");
@@ -226,6 +262,7 @@ function createEc2ProviderFromEnv(
 export function createSandboxProviderFromEnv(env: Env, backend: "boat"): BoatSandboxProvider;
 export function createSandboxProviderFromEnv(env: Env, backend: "daytona"): DaytonaSandboxProvider;
 export function createSandboxProviderFromEnv(env: Env, backend: "e2b"): E2BSandboxProvider;
+export function createSandboxProviderFromEnv(env: Env, backend: "tangle"): TangleSandboxProvider;
 export function createSandboxProviderFromEnv(
   env: Env,
   backend: "modal" | "modal-vm"
@@ -257,6 +294,8 @@ export function createSandboxProviderFromEnv(
       return createVercelProviderFromEnv(env);
     case "e2b":
       return createE2BProviderFromEnv(env);
+    case "tangle":
+      return createTangleProviderFromEnv(env);
     case "modal":
     case "modal-vm":
       return createModalProviderFromEnv(env, backend);

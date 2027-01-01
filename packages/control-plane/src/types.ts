@@ -69,7 +69,7 @@ export interface EnvConfig {
   ALLOWED_GITHUB_ORGS?: string;
   UNSAFE_ALLOW_ALL_USERS?: string;
   CF_ACCOUNT_ID?: string; // Cloudflare account ID
-  SANDBOX_PROVIDER?: string; // "modal" (default), "modal-vm", "daytona", "vercel", "e2b", "boat", or "ec2"
+  SANDBOX_PROVIDER?: string; // "modal" (default), "modal-vm", "daytona", "vercel", "e2b", "boat", "tangle", or "ec2"
   MODAL_WORKSPACE?: string; // Modal workspace name
   MODAL_ENVIRONMENT?: string; // Modal environment name for dashboard URLs
   MODAL_ENVIRONMENT_WEB_SUFFIX?: string; // Modal environment web suffix for endpoint URLs
@@ -103,6 +103,12 @@ export interface EnvConfig {
   BOAT_BASE_SNAPSHOT?: string; // Named Boat snapshot built by boat-infra; fresh sandboxes deploy from it
   BOAT_ORG?: string; // Optional Boat organization wallet sandboxes are billed to
   BOAT_SANDBOX_TYPE?: string; // Machine size when a session requests no resources: small, default (default), large, xlarge
+
+  TANGLE_API_KEY?: string; // Tangle Sandbox API key (Bearer auth + sandbox access password HMAC)
+  TANGLE_API_URL?: string; // Tangle Sandbox API base URL (default https://sandbox.tangle.tools)
+  TANGLE_ENVIRONMENT?: string; // Catalog environment, template:<id>, or container image with the sandbox runtime
+  TANGLE_RUNTIME?: string; // Optional isolation: docker or firecracker
+  TANGLE_SANDBOX_TIMEOUT_SECONDS?: string; // Sandbox max lifetime in seconds
 
   EC2_SANDBOX_REGION?: string; // AWS region sandboxes launch in
   EC2_SANDBOX_AMI_ID?: string; // Base AMI built by packages/ec2-infra
