@@ -620,7 +620,7 @@ export function normalizeRoutingRules(rules: SlackRoutingRule[] | undefined): Sl
     const isNone = rule?.targetType === "none";
     const target = isNone ? "none" : isEnvironment ? rawTarget : rawTarget.toLowerCase();
     if (!keyword || !target) continue;
-    const dedupeKey = `${keyword}${isNone ? "none" : isEnvironment ? "environment" : "repository"}${target}`;
+    const dedupeKey = `${keyword} ${isNone ? "none" : isEnvironment ? "environment" : "repository"} ${target}`;
     if (seen.has(dedupeKey)) continue;
     seen.add(dedupeKey);
     normalized.push(
